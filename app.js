@@ -444,6 +444,13 @@ function renderKpis(items) {
   dom.kpiCompleted.textContent = String(completed);
   dom.kpiCompletedMeta.textContent = `${pct}% completion rate`;
 
+  // Subtle entrance micro-animation on KPI value updates
+  for (const el of [dom.kpiTotal, dom.kpiOverdue, dom.kpiBlocked, dom.kpiCompleted]) {
+    el.classList.remove("is-updating");
+    void el.offsetWidth;
+    el.classList.add("is-updating");
+  }
+
   // Sync active KPI card highlight
   dom.kpiCards.forEach((card) => {
     const filterType = card.dataset.kpiFilter;
@@ -950,6 +957,15 @@ function setupEventListeners() {
 }
 
 function setupScrollReveal() {
+  const topbar = document.querySelector(".topbar");
+  if (topbar && typeof window.addEventListener === "function") {
+    const onScroll = () => {
+      topbar.classList.toggle("is-scrolled", window.scrollY > 10);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+
   const sections = document.querySelectorAll(".reveal-section");
   if (!("IntersectionObserver" in window)) {
     sections.forEach((s) => s.classList.add("is-visible"));

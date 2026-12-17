@@ -44,8 +44,10 @@
   --border-subtle: rgba(148, 163, 184, 0.14);
   --border-strong: rgba(148, 163, 184, 0.26);
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.32);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-topbar: 0 6px 20px rgba(0, 0, 0, 0.32);
+  --ambient-glow: radial-gradient(ellipse 75% 38% at 50% -8%, rgba(139, 92, 246, 0.11), transparent 70%);
 
   --tint-urgent: rgba(239, 68, 68, 0.14);
   --tint-high: rgba(249, 115, 22, 0.14);
@@ -71,8 +73,10 @@
   --border-subtle: #E2E8F0;
   --border-strong: #CBD5E1;
 
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-topbar: 0 6px 20px rgba(15, 23, 42, 0.06);
+  --ambient-glow: radial-gradient(ellipse 75% 38% at 50% -8%, rgba(139, 92, 246, 0.07), transparent 70%);
 
   --tint-urgent: rgba(239, 68, 68, 0.1);
   --tint-high: rgba(249, 115, 22, 0.1);
@@ -101,6 +105,8 @@ body {
   margin: 0;
   min-height: 100vh;
   background-color: var(--bg-primary);
+  background-image: var(--ambient-glow);
+  background-repeat: no-repeat;
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: 14px;
@@ -166,10 +172,15 @@ button {
   top: 0;
   z-index: 40;
   background: var(--bg-topbar);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-subtle);
-  transition: background-color var(--t-theme), border-color var(--t-theme);
+  transition: background-color var(--t-theme), border-color var(--t-theme), box-shadow var(--t-med);
+}
+
+.topbar.is-scrolled {
+  box-shadow: var(--shadow-topbar);
+  border-bottom-color: var(--border-strong);
 }
 
 .topbar-inner {
@@ -233,13 +244,17 @@ button {
   font-size: 13px;
   font-weight: 500;
   color: var(--text-secondary);
-  transition: color var(--t-fast), background-color var(--t-fast);
+  transition: color var(--t-fast), background-color var(--t-fast), transform var(--t-fast), box-shadow var(--t-fast);
   white-space: nowrap;
 }
 
 .nav-pill:hover {
   color: var(--text-primary);
   background: var(--bg-elevated);
+}
+
+.nav-pill:active {
+  transform: scale(0.97);
 }
 
 .nav-pill.is-active {
@@ -302,6 +317,14 @@ button {
   padding: 0;
 }
 
+.theme-toggle svg {
+  transition: transform 280ms var(--ease-out), opacity var(--t-fast);
+}
+
+.theme-toggle:hover svg {
+  transform: rotate(16deg) scale(1.06);
+}
+
 [data-theme="dark"] .icon-moon {
   display: none;
 }
@@ -329,6 +352,12 @@ button {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.02em;
+  transition: transform var(--t-fast), box-shadow var(--t-fast);
+}
+
+.avatar-pill:hover .avatar-circle {
+  transform: scale(1.05);
+  box-shadow: 0 0 0 3px var(--tint-violet);
 }
 
 /* ==========================================================================
@@ -443,6 +472,11 @@ h1 {
 
 .seg-btn:hover {
   color: var(--text-primary);
+  background: rgba(148, 163, 184, 0.08);
+}
+
+.seg-btn:active {
+  transform: scale(0.97);
 }
 
 .seg-btn.is-active {
@@ -490,6 +524,10 @@ h1 {
   box-shadow: var(--shadow-md);
 }
 
+.kpi-card:active {
+  transform: translateY(0) scale(0.988);
+}
+
 .kpi-card.is-selected {
   border-color: var(--accent-violet);
   box-shadow: 0 0 0 1px var(--accent-violet), var(--shadow-md);
@@ -515,6 +553,11 @@ h1 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: transform var(--t-fast);
+}
+
+.kpi-card:hover .kpi-icon {
+  transform: scale(1.08);
 }
 
 .kpi-icon-blue {
@@ -543,6 +586,11 @@ h1 {
   letter-spacing: -0.02em;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
+  transition: opacity var(--t-fast), transform var(--t-fast);
+}
+
+.kpi-value.is-updating {
+  animation: kpiPop 260ms var(--ease-out) both;
 }
 
 .kpi-overdue .kpi-value {
@@ -682,6 +730,10 @@ h2 {
   border-color: var(--border-strong);
 }
 
+.attention-card:nth-child(-n+9) {
+  animation: cardReveal 340ms var(--ease-out) both;
+}
+
 .attention-card-top {
   display: flex;
   align-items: center;
@@ -763,6 +815,14 @@ h2 {
   box-shadow: var(--shadow-md);
 }
 
+.client-card:active {
+  transform: translateY(0) scale(0.988);
+}
+
+.client-card {
+  animation: cardReveal 360ms var(--ease-out) both;
+}
+
 .client-card.is-active {
   border-color: var(--accent-cyan);
   box-shadow: 0 0 0 1px var(--accent-cyan), var(--shadow-md);
@@ -808,7 +868,13 @@ h2 {
   height: 100%;
   border-radius: var(--radius-full);
   background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
-  transition: width 550ms var(--ease-out);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 680ms var(--ease-out), width 550ms var(--ease-out);
+}
+
+.reveal-section.is-visible .progress-fill {
+  transform: scaleX(1);
 }
 
 .client-stats {
@@ -1073,7 +1139,7 @@ h2 {
 }
 
 .jobs-table tbody tr {
-  transition: background-color var(--t-fast);
+  transition: background-color var(--t-fast), box-shadow var(--t-fast);
 }
 
 .jobs-table tbody tr:last-child td {
@@ -1082,6 +1148,12 @@ h2 {
 
 .jobs-table tbody tr:hover {
   background: var(--bg-hover);
+  box-shadow: inset 3px 0 0 var(--accent-violet);
+}
+
+#jobs-tbody,
+#jobs-cards {
+  animation: resultsFade 240ms var(--ease-out) both;
 }
 
 .jobs-table tbody tr.is-done {
@@ -1338,6 +1410,8 @@ h2 {
   align-items: center;
   gap: 12px;
   margin-top: 16px;
+  box-shadow: var(--shadow-sm);
+  animation: fadeUp 320ms var(--ease-out) both;
 }
 
 .state-panel-compact {
@@ -1391,6 +1465,37 @@ h2 {
   }
 }
 
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kpiPop {
+  0% {
+    opacity: 0.45;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes resultsFade {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .animate-enter {
   animation: fadeUp 420ms var(--ease-out) both;
 }
@@ -1425,6 +1530,9 @@ h2 {
   .reveal-section {
     opacity: 1;
     transform: none;
+  }
+  .progress-fill {
+    transform: scaleX(1);
   }
 }
 
