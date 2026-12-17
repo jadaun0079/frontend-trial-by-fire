@@ -1,56 +1,343 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>All work · Workspace</title>
+  <title>All Work · Workspace Studio Ops</title>
+  <meta name="description" content="Production studio work tracker: identify overdue and blocked jobs, prioritize urgent work, and monitor client progress.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("workspace-theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var theme = saved === "light" || saved === "dark" ? saved : (prefersDark ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="brand">Workspace</div>
-    <nav>
-      <p class="nav-label">Production</p>
-      <a class="nav-link is-active" href="#">All work</a>
-      <a class="nav-link" href="#">Shoots</a>
-      <a class="nav-link" href="#">Post</a>
-      <a class="nav-link" href="#">Deliveries</a>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 
-      <p class="nav-label">Clients</p>
-      <div id="client-links"></div>
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a href="#" class="brand" aria-label="Workspace Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <rect x="2" y="2" width="9" height="9" rx="2.2" fill="currentColor"/>
+              <rect x="13" y="2" width="9" height="9" rx="2.2" fill="var(--accent-cyan)"/>
+              <rect x="2" y="13" width="9" height="9" rx="2.2" fill="var(--accent-violet)" fill-opacity="0.85"/>
+              <rect x="13" y="13" width="9" height="9" rx="2.2" fill="currentColor" fill-opacity="0.35"/>
+            </svg>
+          </span>
+          <span class="brand-name">Workspace</span>
+          <span class="brand-badge">Studio Ops</span>
+        </a>
 
-      <p class="nav-label">Internal</p>
-      <a class="nav-link" href="#">Admin</a>
-      <a class="nav-link" href="#">Hiring</a>
-    </nav>
-  </aside>
+        <nav class="main-nav" aria-label="Primary navigation">
+          <a href="#main-content" class="nav-pill is-active" aria-current="page">All Work</a>
+          <a href="#needs-attention" class="nav-pill">Attention</a>
+          <a href="#client-progress" class="nav-pill">Clients</a>
+          <a href="#all-jobs" class="nav-pill">All Jobs</a>
+        </nav>
+      </div>
 
-  <main class="main">
-    <header class="page-head">
-      <p class="eyebrow">Production</p>
-      <h1>All work</h1>
-      <p class="subtitle" id="subtitle"></p>
-    </header>
+      <div class="topbar-right">
+        <button type="button" class="icon-btn search-trigger" id="nav-search-btn" aria-label="Focus job search" title="Search jobs (/)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <span class="search-trigger-label">Search</span>
+          <kbd class="kbd-hint">/</kbd>
+        </button>
 
-    <table class="work-table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Title</th>
-          <th>Client</th>
-          <th>Brand</th>
-          <th>Type</th>
-          <th>Status</th>
-          <th>Priority</th>
-          <th>Owners</th>
-          <th>Due</th>
-        </tr>
-      </thead>
-      <tbody id="rows"></tbody>
-    </table>
+        <button type="button" class="icon-btn theme-toggle" id="theme-toggle" aria-label="Switch to light theme" aria-pressed="true" title="Toggle light/dark theme">
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+
+        <div class="avatar-pill" title="Riya Menon · Producer" aria-label="User profile: Riya Menon, Producer">
+          <span class="avatar-circle">RM</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-content">
+    <!-- Page Header -->
+    <section class="page-header animate-enter" aria-labelledby="page-title">
+      <div class="page-header-top">
+        <div>
+          <div class="eyebrow-row">
+            <span class="eyebrow">Production Tracker</span>
+            <span class="ref-date-pill" id="ref-date-pill">Ref Date: Loading…</span>
+          </div>
+          <h1 id="page-title">All Work</h1>
+          <p class="page-subtitle">Spot overdue and blocked deliverables immediately, prioritize urgent tasks, and track client progress.</p>
+          <p class="work-overview" id="work-overview">Loading studio workload…</p>
+        </div>
+
+        <div class="dataset-control-wrap">
+          <span class="dataset-control-label" id="dataset-mode-label">Dataset Mode</span>
+          <div class="segmented-control" role="radiogroup" aria-labelledby="dataset-mode-label">
+            <button type="button" class="seg-btn is-active" data-mode="normal" role="radio" aria-checked="true">
+              Normal <span class="seg-count">50</span>
+            </button>
+            <button type="button" class="seg-btn" data-mode="empty" role="radio" aria-checked="false">
+              Empty <span class="seg-count">0</span>
+            </button>
+            <button type="button" class="seg-btn" data-mode="overloaded" role="radio" aria-checked="false">
+              Overloaded <span class="seg-count">250</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Error State (if fetch fails) -->
+    <section id="error-state" class="state-panel" hidden aria-live="polite">
+      <div class="state-icon state-icon-danger" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M12 8v4M12 16h.01"></path>
+        </svg>
+      </div>
+      <h2>Unable to load work items</h2>
+      <p id="error-message">Please serve this folder over HTTP (for example, <code>python -m http.server 8000</code>) so data files can be fetched.</p>
+      <button type="button" class="btn btn-primary" id="retry-load-btn">Retry</button>
+    </section>
+
+    <!-- Empty Dataset State (State 2) -->
+    <section id="dataset-empty-state" class="state-panel" hidden aria-live="polite">
+      <div class="state-icon" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 12h-6l-2 3h-4l-2-3H2"></path>
+          <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path>
+        </svg>
+      </div>
+      <h2>No jobs in the workspace</h2>
+      <p>The active dataset is empty (0 jobs). There are no overdue, blocked, or upcoming deliverables to review right now.</p>
+      <button type="button" class="btn btn-primary" id="reset-normal-btn">Return to Normal Dataset (50 jobs)</button>
+    </section>
+
+    <!-- Main Dashboard Content (Normal & Overloaded States) -->
+    <div id="dashboard-content">
+      <!-- KPI Summary Cards -->
+      <section class="kpi-grid" aria-label="Workload summary metrics">
+        <button type="button" class="kpi-card kpi-total animate-stagger" data-kpi-filter="all" style="--stagger: 0">
+          <div class="kpi-top">
+            <span class="kpi-label">Total Jobs</span>
+            <span class="kpi-icon kpi-icon-blue" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="kpi-total">0</div>
+          <div class="kpi-meta" id="kpi-total-meta">Active studio queue</div>
+        </button>
+
+        <button type="button" class="kpi-card kpi-overdue animate-stagger" data-kpi-filter="overdue" style="--stagger: 1">
+          <div class="kpi-top">
+            <span class="kpi-label">Overdue Jobs</span>
+            <span class="kpi-icon kpi-icon-red" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="kpi-overdue">0</div>
+          <div class="kpi-meta" id="kpi-overdue-meta">Past deadline &amp; incomplete</div>
+        </button>
+
+        <button type="button" class="kpi-card kpi-blocked animate-stagger" data-kpi-filter="blocked" style="--stagger: 2">
+          <div class="kpi-top">
+            <span class="kpi-label">Blocked Jobs</span>
+            <span class="kpi-icon kpi-icon-orange" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="kpi-blocked">0</div>
+          <div class="kpi-meta" id="kpi-blocked-meta">Waiting on dependency</div>
+        </button>
+
+        <button type="button" class="kpi-card kpi-completed animate-stagger" data-kpi-filter="done" style="--stagger: 3">
+          <div class="kpi-top">
+            <span class="kpi-label">Completed Jobs</span>
+            <span class="kpi-icon kpi-icon-green" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="kpi-completed">0</div>
+          <div class="kpi-meta" id="kpi-completed-meta">0% completion rate</div>
+        </button>
+      </section>
+
+      <!-- Section D: Needs Attention -->
+      <section id="needs-attention" class="dashboard-section reveal-section" aria-labelledby="attention-heading">
+        <div class="section-header">
+          <div class="section-title-group">
+            <div class="section-heading-row">
+              <h2 id="attention-heading">Needs Attention</h2>
+              <span class="count-badge count-badge-alert" id="attention-count">0</span>
+            </div>
+            <p class="section-subtitle">Overdue deadlines and blocked deliverables that require immediate follow-up.</p>
+          </div>
+          <div class="attention-tabs" role="tablist" aria-label="Filter attention items">
+            <button type="button" class="tab-pill is-active" data-attention-tab="all" role="tab" aria-selected="true">All</button>
+            <button type="button" class="tab-pill" data-attention-tab="overdue" role="tab" aria-selected="false">Overdue</button>
+            <button type="button" class="tab-pill" data-attention-tab="blocked" role="tab" aria-selected="false">Blocked</button>
+          </div>
+        </div>
+
+        <div id="attention-grid" class="attention-grid"></div>
+        <div id="attention-footer" class="section-footer" hidden>
+          <button type="button" class="btn btn-ghost btn-sm" id="toggle-attention-btn">Show all attention items</button>
+        </div>
+      </section>
+
+      <!-- Section E: Client Progress -->
+      <section id="client-progress" class="dashboard-section reveal-section" aria-labelledby="clients-heading">
+        <div class="section-header">
+          <div class="section-title-group">
+            <div class="section-heading-row">
+              <h2 id="clients-heading">Client Progress</h2>
+              <span class="count-badge" id="clients-count">5</span>
+            </div>
+            <p class="section-subtitle">Completion rate and remaining workload across active client accounts. Click a client to filter jobs.</p>
+          </div>
+        </div>
+
+        <div id="client-progress-grid" class="client-grid"></div>
+      </section>
+
+      <!-- Section F: All Jobs -->
+      <section id="all-jobs" class="dashboard-section reveal-section" aria-labelledby="jobs-heading">
+        <div class="section-header">
+          <div class="section-title-group">
+            <div class="section-heading-row">
+              <h2 id="jobs-heading">All Jobs</h2>
+              <span class="count-badge" id="results-count">0 jobs</span>
+            </div>
+            <p class="section-subtitle">Sorted by priority (Urgent → High → Normal → Low) and nearest deadline by default.</p>
+          </div>
+        </div>
+
+        <!-- Search & Filter Toolbar -->
+        <div class="jobs-toolbar" role="region" aria-label="Search and filter jobs">
+          <div class="search-box">
+            <svg class="search-box-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <label for="search-input" class="sr-only">Search jobs by title, client, brand, owner, or type</label>
+            <input
+              type="search"
+              id="search-input"
+              class="search-input"
+              placeholder="Search title, client, brand, owner, or type…"
+              autocomplete="off"
+            >
+            <button type="button" id="clear-search-btn" class="search-clear" aria-label="Clear search" hidden>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <div class="filter-controls">
+            <div class="select-wrap">
+              <label for="filter-status" class="select-label">Status</label>
+              <select id="filter-status" class="filter-select">
+                <option value="all">All statuses</option>
+                <option value="todo">To do</option>
+                <option value="in_progress">In progress</option>
+                <option value="client_review">Client review</option>
+                <option value="blocked">Blocked</option>
+                <option value="done">Done</option>
+              </select>
+            </div>
+
+            <div class="select-wrap">
+              <label for="filter-priority" class="select-label">Priority</label>
+              <select id="filter-priority" class="filter-select">
+                <option value="all">All priorities</option>
+                <option value="urgent">Urgent</option>
+                <option value="high">High</option>
+                <option value="normal">Normal</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+
+            <div class="select-wrap">
+              <label for="filter-client" class="select-label">Client</label>
+              <select id="filter-client" class="filter-select">
+                <option value="all">All clients</option>
+              </select>
+            </div>
+
+            <div class="select-wrap">
+              <label for="sort-select" class="select-label">Sort</label>
+              <select id="sort-select" class="filter-select">
+                <option value="priority_desc">Highest priority first</option>
+                <option value="priority_asc">Lowest priority first</option>
+                <option value="due_asc">Nearest deadline first</option>
+                <option value="due_desc">Farthest deadline first</option>
+                <option value="oldest">Oldest jobs first</option>
+              </select>
+            </div>
+
+            <button type="button" id="clear-filters-btn" class="btn btn-ghost btn-sm" hidden>
+              Clear filters
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Filter Chips -->
+        <div id="active-filters" class="active-filters" hidden aria-live="polite"></div>
+
+        <!-- No Results State (distinct from Empty Dataset) -->
+        <div id="no-results-state" class="state-panel state-panel-compact" hidden aria-live="polite">
+          <div class="state-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+              <path d="M8 11h6"></path>
+            </svg>
+          </div>
+          <h3>No matching jobs found</h3>
+          <p>Try adjusting your search query or clearing active status, priority, and client filters.</p>
+          <button type="button" class="btn btn-secondary" id="no-results-clear-btn">Clear all filters</button>
+        </div>
+
+        <!-- Desktop Table -->
+        <div class="table-wrap" id="table-wrap">
+          <table class="jobs-table" aria-label="All work items">
+            <thead>
+              <tr>
+                <th scope="col" class="col-id">ID</th>
+                <th scope="col" class="col-title">Job</th>
+                <th scope="col" class="col-client">Client &amp; Brand</th>
+                <th scope="col" class="col-type">Type</th>
+                <th scope="col" class="col-status">Status</th>
+                <th scope="col" class="col-priority">Priority</th>
+                <th scope="col" class="col-owners">Owners</th>
+                <th scope="col" class="col-due">Deadline</th>
+              </tr>
+            </thead>
+            <tbody id="jobs-tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- Mobile Card List -->
+        <div id="jobs-cards" class="jobs-cards" aria-label="All work items mobile list"></div>
+      </section>
+    </div>
   </main>
 
   <script type="module" src="app.js"></script>
