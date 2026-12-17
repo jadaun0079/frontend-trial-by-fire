@@ -1,0 +1,240 @@
+================================================================================
+IMPLEMENTATION REPORT — TRIAL BY FIRE | FRONTEND DEVELOPER INTERN ASSIGNMENT
+================================================================================
+
+1. PROJECT OVERVIEW
+--------------------------------------------------------------------------------
+- Project Name: Workspace Studio Ops — All Work Dashboard
+- Original Problem:
+  The starter "All work" screen displayed 50 production jobs across 5 clients in
+  a flat, unprioritized table where every row shared similar visual weight.
+  Overdue, blocked, and urgent deliverables were buried in the list, making it
+  difficult to answer in under 5 seconds:
+    1. What needs my attention right now?
+    2. What should I work on next?
+    3. How is work progressing across clients?
+- Final Solution:
+  Redesigned the application into a modern, high-contrast SaaS work-management
+  dashboard using vanilla HTML5, CSS3, and ES6+ JavaScript. Added dynamic KPI
+  summary cards, a dedicated Needs Attention triage section (distinguishing
+  overdue from blocked work), an interactive Client Progress grid, deterministic
+  priority-first sorting (URGENT -> HIGH -> NORMAL -> LOW, then nearest due),
+  live multi-field search and combined filters, full Light/Dark theme support,
+  and all three required dataset modes (Normal 50, Empty 0, Overloaded 250).
+
+2. ORIGINAL PROJECT ANALYSIS
+--------------------------------------------------------------------------------
+- Original Files Inspected:
+  - README.md (assignment brief, data schema, run instructions)
+  - index.html (sidebar + static table skeleton)
+  - styles.css (parchment/serif theme, fixed sidebar, basic table styles)
+  - app.js (52-line script fetching data/work-items.json and rendering rows)
+  - data/work-items.json (today: "2026-11-20", 50 items WRD-101..WRD-150)
+  - data/people-and-clients.json (7 people with initials/name/role, 5 clients)
+- Existing Architecture:
+  Single-page vanilla ES module application with no build step, loading JSON
+  via fetch() over HTTP.
+- Existing Functionality:
+  Rendered 50 rows in raw JSON order, listed client names in a non-interactive
+  sidebar, formatted due dates, and highlighted overdue dates in red. Lacked
+  KPIs, attention triage, client progress, sorting, search, filters, theme
+  toggle, mobile card layout, and empty/overloaded dataset modes.
+
+3. FILES CREATED
+--------------------------------------------------------------------------------
+- IMPLEMENTATION_REPORT.txt
+  Purpose: Comprehensive technical and QA record of the assignment work.
+
+4. FILES MODIFIED
+--------------------------------------------------------------------------------
+- index.html
+  What changed: Replaced the static sidebar layout with a sticky top navigation
+  bar, page header with Dataset Mode selector (Normal/Empty/Overloaded), KPI
+  summary grid, Needs Attention section with All/Overdue/Blocked tabs, Client
+  Progress grid, All Jobs search/filter/sort toolbar, active filter chips,
+  desktop table, mobile card container, and distinct Empty Dataset, No-Results,
+  and Error state panels. Added inline pre-paint theme script to prevent FOUC.
+  Why: Enables <5-second scanning, responsive mobile layout, and full keyboard/
+  screen-reader accessibility.
+
+- styles.css
+  What changed: Replaced the parchment/serif stylesheet with a CSS custom
+  property design system supporting Dark (#0B1020 / #11182B / #172238) and
+  Light (#F8FAFC / #F1F5F9 / #FFFFFF) themes, semantic priority/status colors
+  (#EF4444, #F97316, #3B82F6, #94A3B8, #22C55E), electric violet (#8B5CF6)
+  and cyan (#22D3EE) accents, staggered entrance animations, IntersectionObserver
+  section reveals, prefers-reduced-motion support, and responsive breakpoints
+  (1440px, 1024px, 860px, 720px, 420px) switching table -> mobile cards.
+  Why: Delivers a cohesive, high-contrast SaaS aesthetic with zero horizontal
+  overflow on small screens.
+
+- app.js
+  What changed: Rewrote as a modular ES6+ data engine loading both
+  data/work-items.json and data/people-and-clients.json. Implemented reference-
+  date deadline classification, distinct overdue vs. blocked logic,
+  deterministic sorting (5 modes, defaulting to URGENT -> HIGH -> NORMAL -> LOW
+  + nearest due), multi-field search (including resolved owner names), combined
+  filters with removable chips, interactive KPI and client-card quick filters,
+  5x overloaded dataset generation (250 unique items), empty dataset handling,
+  theme persistence in localStorage, and keyboard shortcuts (/ and Ctrl/Cmd+K).
+  Why: Solves all functional, performance, and state requirements without
+  mutating source data or adding external dependencies.
+
+- README.md
+  What changed: Preserved original run instructions and data schema notes while
+  documenting the 3 answered questions, design decisions (Removed / Grouped /
+  Moved), architecture, features, testing modes, known limitations, and AI
+  tool usage.
+  Why: Meets submission documentation requirements clearly and honestly.
+
+5. FILES REMOVED
+--------------------------------------------------------------------------------
+Nothing was removed. All original files in data/ and docs/ were preserved
+intact.
+
+6. UI/UX CHANGES
+--------------------------------------------------------------------------------
+- Layout: Full-width max-1360px container with sticky 60px top bar, Page Header,
+  4-column KPI Grid, 3-column Needs Attention Grid, 5-column Client Progress
+  Grid, and All Jobs Table (desktop) / Card Stack (<= 860px).
+- Colour System: CSS variables in :root[data-theme="dark"] and
+  :root[data-theme="light"] using the specified navy, off-white, violet, cyan,
+  blue, and semantic status/priority tokens.
+- Typography: Inter for UI copy and headings, JetBrains Mono for IDs, dates,
+  and tabular counters (font-variant-numeric: tabular-nums).
+- Components: Segmented dataset mode control, interactive KPI cards, attention
+  cards with left semantic accent border, animated client progress bars,
+  searchable/filterable toolbar, active filter chips, and distinct state panels.
+- Navigation: Sticky translucent top bar with brand mark, section jump links,
+  search trigger (/), theme toggle, and producer avatar pill (RM).
+- Animations & Scrolling: Entrance fade-up, staggered KPI cards,
+  IntersectionObserver reveal-section transitions, smooth scroll-behavior with
+  scroll-padding-top: 76px, and full prefers-reduced-motion fallback.
+
+7. FUNCTIONALITY IMPLEMENTED
+--------------------------------------------------------------------------------
+- Priority Sorting: Default deterministic sort: URGENT (0) -> HIGH (1) ->
+  NORMAL (2) -> LOW (3), then nearest due date, then numeric ID ascending.
+- Deadline Sorting & Intelligence: Uses reference date "2026-11-20" from
+  work-items.json. Classifies Overdue, Due today, Due tomorrow, Upcoming, and
+  Completed. Completed ("done") jobs are never marked overdue. Blocked jobs are
+  only marked overdue if due < today.
+- Search: Immediate filtering across id, title, client, brand, type, owner
+  initials, and resolved owner full names/roles.
+- Filters: Status (All, Todo, In Progress, Client Review, Blocked, Done),
+  Priority (All, Urgent, High, Normal, Low), Client (All + 5 clients), plus
+  KPI Overdue quick-filter. Combinable with active chips and Clear Filters.
+- KPIs: Total (50), Overdue (10), Blocked (4), Completed (9) in Normal mode;
+  scales dynamically in Empty (0) and Overloaded (250) modes.
+- Client Progress: Computes total, completed, remaining, percentage, and
+  overdue/blocked alerts for all 5 clients. Clicking a card filters All Jobs.
+- Theme Switching: Dark/Light toggle persisted in localStorage
+  ("workspace-theme") with prefers-color-scheme detection on first visit.
+- Empty State: Dedicated empty workspace screen with reset button.
+- Overloaded State: 250 jobs (5x), collapsible Needs Attention (top 9 + Show
+  all toggle) to keep the dashboard scannable.
+- Responsive Layout: Table on desktop (> 860px), card stack on <= 860px.
+
+8. DATA HANDLING
+--------------------------------------------------------------------------------
+- Original Data Source: data/work-items.json (today + 50 items) and
+  data/people-and-clients.json (7 people + 5 clients).
+- Loading: Parallel fetch() via Promise.all() in loadData(), with error state
+  fallback and retry button if served incorrectly.
+- Sorting: Operates on shallow copies ([...items].sort(...)), never mutating
+  state.rawItems.
+- Filtering: Pure filter pipeline checking search query, status, priority,
+  client, and overdueOnly flag.
+- 5x Dataset Generation: getActiveItems() clones the 50 base items across 5
+  cycles, assigning unique sequential IDs WRD-101 through WRD-350 and applying
+  small deterministic date offsets (-1 to +3 days) on cycles 2-5 while
+  preserving valid client, brand, and owner references.
+- Reference Date: Parsed in UTC (Date.UTC) from workData.today ("2026-11-20")
+  to avoid local timezone off-by-one shifts.
+
+9. TESTING REPORT
+--------------------------------------------------------------------------------
+Note on Browser Automation:
+  The Chrome DevTools browser subagent could not connect to Chrome on the host
+  because DevTools remote debugging (DevToolsActivePort) was not active.
+  All application logic, DOM integrity, dataset modes, and HTTP asset serving
+  were verified via an automated Node.js DOM-simulation test suite and local
+  HTTP server checks.
+
+- Automated Verification Results (Node.js v25.2.1 + Python 3.12.1 HTTP server):
+  1. DOM ID integrity: All 40 getElementById() references in app.js matched
+     existing elements in index.html.
+  2. Design tokens & accessibility CSS: All 10 required hex tokens and
+     prefers-reduced-motion media query verified in styles.css.
+  3. Normal Dataset (50 jobs):
+     - Total: 50, Overdue: 10, Blocked: 4, Completed: 9
+     - Needs Attention: 13 unique items (WRD-128 is both overdue and blocked)
+     - Default sort verified: all 50 rendered rows strictly follow
+       urgent -> high -> normal -> low.
+  4. Search & Filters:
+     - Search by resolved full name "Riya" matched 5 jobs.
+     - Non-matching query ("zzzznonexistent") triggered No-Results state
+       (distinct from Empty dataset state), and Clear button restored 50 rows.
+  5. Empty Dataset (0 jobs):
+     - Switching to Empty mode hid dashboard content and displayed the
+       Empty Dataset state with "Return to Normal Dataset (50 jobs)".
+  6. Overloaded Dataset (250 jobs):
+     - Switching to Overloaded mode rendered 250 jobs with 250 unique IDs
+       (WRD-101..WRD-350) and 0 duplicate IDs.
+  7. Theme Toggle & Persistence:
+     - Toggling switched data-theme from "dark" to "light" and persisted
+       "workspace-theme": "light" in localStorage.
+  8. Static HTTP Serving:
+     - index.html, styles.css, app.js, data/work-items.json, and
+       data/people-and-clients.json all returned HTTP 200.
+
+- Responsive Breakpoints Reviewed in CSS:
+  1440px, 1024px (desktop table), 860px (mobile card switch), 720px (single-
+  column attention/client grids), 420px (2-col compact KPIs, full-width
+  controls for 390px/360px viewports). Live visual rendering in Chrome was not
+  captured due to the DevToolsActivePort connection error noted above.
+
+- Bugs Discovered & Fixed:
+  None in the final implementation; all 40 DOM bindings and state transitions
+  passed automated checks on the first run.
+
+- Remaining Limitations:
+  1. Live Chrome visual inspection was blocked by missing DevToolsActivePort on
+     the host machine.
+  2. "Oldest jobs first" sorts by numeric ID since work-items.json has no
+     creation timestamp field.
+
+10. DESIGN DECISIONS
+--------------------------------------------------------------------------------
+- Removed: Dead placeholder sidebar links, uniform unstyled row presentation,
+  and low-contrast serif/parchment styling.
+- Grouped: Overdue and blocked items into Needs Attention; Client + Brand into
+  one stacked table column; search/filter/sort controls into one toolbar.
+- Moved: Navigation to a sticky 60px top bar; client links into interactive
+  Client Progress cards; urgent/overdue items to the top of All Jobs.
+- Usability Impact: Answers all three 10 am questions in under 5 seconds
+  without losing any of the original 50 jobs or fields.
+
+11. TECHNOLOGY AND AI USAGE
+--------------------------------------------------------------------------------
+- Technologies: HTML5, CSS3 (Custom Properties, Grid, Flexbox), Vanilla ES6+
+  JavaScript, Google Fonts (Inter, JetBrains Mono).
+- External Libraries Added: None (0 npm dependencies).
+- AI Assistance: Used Gemini (via Antigravity) to inspect the starter files,
+  design the UI/UX architecture, write index.html/styles.css/app.js, execute
+  automated Node.js/HTTP verification, and draft documentation.
+- Manual Review & Testing: Verified JSON schemas, reference-date arithmetic,
+  DOM ID mappings, dataset mode outputs, and git status directly.
+
+12. FINAL SUBMISSION CHECKLIST
+--------------------------------------------------------------------------------
+[x] Source code ready (index.html, styles.css, app.js)
+[x] README.md updated with Removed / Grouped / Moved explanations
+[x] IMPLEMENTATION_REPORT.txt complete
+[x] All required states working (Normal 50, Empty 0, Overloaded 250)
+[x] Theme support verified (Dark & Light + localStorage persistence)
+[x] Responsive CSS breakpoints implemented (1440px down to 360px)
+[ ] Live Chrome DevTools visual check (blocked on host by DevToolsActivePort)
+[x] Deployment readiness (relative paths, static assets, zero localhost APIs)
+[ ] Git commits finalized (next step)
+================================================================================
